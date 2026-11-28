@@ -48,12 +48,26 @@
 		onclose?.();
 	}
 
-	// 2D: keep the native dialog in sync with `open`.
+	// 2D: keep the native dialog in sync with `open`. It opens once the update that mounted or
+	// opened it is done: a container may still be moving it into place (a 2D Surface puts its
+	// HTML in a screen region as it mounts), and moving an open modal dialog takes it out of the
+	// top layer, still open but no longer centred over a backdrop or trapping focus.
 	let dialog: HTMLDialogElement | undefined = $state();
 	$effect(() => {
-		if (!dialog) return;
-		if (open && !dialog.open) dialog.showModal();
-		if (!open && dialog.open) dialog.close();
+		const d = dialog;
+		if (!d) return;
+		if (!open) {
+			if (d.open) d.close();
+			return;
+		}
+		if (d.open) return;
+		let current = true;
+		queueMicrotask(() => {
+			if (current && d.isConnected && !d.open) d.showModal();
+		});
+		return () => {
+			current = false;
+		};
 	});
 
 	// 3D: Escape closes (desktop).
@@ -116,6 +130,9 @@
 
 <style>
 	.ui-modal {
+		/* A modal dialog is centred by its auto margins; a page's reset (Tailwind's preflight:
+		   * { margin: 0 }) would otherwise pin it to the top left. */
+		margin: auto;
 		padding: 0;
 		border: 0;
 		background: transparent;
