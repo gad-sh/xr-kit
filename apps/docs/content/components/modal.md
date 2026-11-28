@@ -5,7 +5,7 @@ description: A titled dialog with body content and footer actions. A native <dia
 
 <!-- demo: ModalDemo -->
 
-- **2D**: a native `<dialog>` (focus trap, Escape, backdrop). While it's open the rest of the page is inert, the 3D canvas included.
+- **2D**: a native `<dialog>` (focus trap, Escape, backdrop), centred in the window. While it's open the rest of the page is inert, the 3D canvas included. It works inside a `Surface` too (one that's 2D on a screen and 3D in VR gives a centred dialog on a computer and a panel ahead of the player in a headset): it opens once the Surface has put it in place.
 - **3D**: a Panel in front of a large dimmed plane that takes clicks, so nothing behind it can be clicked. It isn't part of any layout: place it where the player will see it, e.g. under the camera, with `position`.
 
 When `closeable` (the default), Escape, the × button and clicking outside close it, calling `onclose`.
